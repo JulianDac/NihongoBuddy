@@ -17,8 +17,8 @@ import java.net.URL
 object GeminiSentenceClient {
 
     private val MODEL_CANDIDATES = listOf(
-        "gemini-flash-latest",
-        "gemini-3.5-flash-lite"
+        "gemini-3.5-flash-lite",
+        "gemini-flash-latest"
     )
 
     suspend fun generateBatch(
@@ -50,15 +50,20 @@ object GeminiSentenceClient {
         """.trimIndent()
 
         try {
-            val payload = JSONObject().put(
-                "contents", JSONArray().put(
-                    JSONObject().put(
-                        "parts", JSONArray().put(
-                            JSONObject().put("text", prompt)
+            val payload = JSONObject()
+                .put(
+                    "contents", JSONArray().put(
+                        JSONObject().put(
+                            "parts", JSONArray().put(
+                                JSONObject().put("text", prompt)
+                            )
                         )
                     )
                 )
-            )
+                .put(
+                    "generationConfig", JSONObject()
+                        .put("responseMimeType", "application/json")
+                )
 
             var lastError: String? = null
             var body: String? = null
@@ -71,7 +76,7 @@ object GeminiSentenceClient {
                     requestMethod = "POST"
                     setRequestProperty("Content-Type", "application/json")
                     connectTimeout = 15_000
-                    readTimeout = 25_000
+                    readTimeout = 45_000
                     doOutput = true
                 }
 
