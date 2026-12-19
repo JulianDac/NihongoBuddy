@@ -16,7 +16,10 @@ import java.net.URL
  */
 object GeminiSentenceClient {
 
-    private const val MODEL = "gemini-2.0-flash"
+    private val MODEL_CANDIDATES = listOf(
+        "gemini-flash-latest",
+        "gemini-3.5-flash-lite"
+    )
 
     suspend fun generateBatch(
         apiKey: String,
@@ -47,17 +50,6 @@ object GeminiSentenceClient {
         """.trimIndent()
 
         try {
-            val endpoint = URL(
-                "https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent?key=$apiKey"
-            )
-            val conn = (endpoint.openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                setRequestProperty("Content-Type", "application/json")
-                connectTimeout = 15_000
-                readTimeout = 25_000
-                doOutput = true
-            }
-
             val payload = JSONObject().put(
                 "contents", JSONArray().put(
                     JSONObject().put(
@@ -68,17 +60,43 @@ object GeminiSentenceClient {
                 )
             )
 
-            OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { writer ->
-                writer.write(payload.toString())
+            var lastError: String? = null
+            var body: String? = null
+
+            for (model in MODEL_CANDIDATES) {
+                val endpoint = URL(
+                    "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey"
+                )
+                val conn = (endpoint.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    setRequestProperty("Content-Type", "application/json")
+                    connectTimeout = 15_000
+                    readTimeout = 25_000
+                    doOutput = true
+                }
+
+                OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { writer ->
+                    writer.write(payload.toString())
+                }
+
+                val code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val responseBody = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                conn.disconnect()
+
+                if (code in 200..299) {
+                    body = responseBody
+                    break
+                } else {
+                    lastError = "Gemini API error ($code on $model): ${responseBody.take(240)}"
+                    if (code != 404) {
+                        return@withContext Result.failure(RuntimeException(lastError))
+                    }
+                }
             }
 
-            val code = conn.responseCode
-            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            val body = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-            conn.disconnect()
-
-            if (code !in 200..299) {
-                return@withContext Result.failure(RuntimeException("Gemini API error ($code): ${body.take(240)}"))
+            if (body == null) {
+                return@withContext Result.failure(RuntimeException(lastError ?: "No Gemini model available."))
             }
 
             val root = JSONObject(body)
