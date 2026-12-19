@@ -37,6 +37,9 @@ interface AppDao {
     @Query("SELECT * FROM sentence_cards ORDER BY nextReviewAt ASC, lastShownAt ASC LIMIT 1")
     suspend fun getNextDueSentence(): SentenceCardEntity?
 
+    @Query("SELECT * FROM sentence_cards")
+    suspend fun getAllSentences(): List<SentenceCardEntity>
+
     @Query("SELECT * FROM sentence_cards WHERE id = :id LIMIT 1")
     suspend fun getSentenceById(id: Long): SentenceCardEntity?
 

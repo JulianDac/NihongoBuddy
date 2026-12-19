@@ -35,6 +35,10 @@ class SettingsStore(context: Context) {
         get() = prefs.getString(KEY_THEME_MODE, "system") ?: "system"
         set(value) = prefs.edit().putString(KEY_THEME_MODE, value).apply()
 
+    var seedVersion: Int
+        get() = prefs.getInt(KEY_SEED_VERSION, 0)
+        set(value) = prefs.edit().putInt(KEY_SEED_VERSION, value).apply()
+
     companion object {
         private const val KEY_REMINDERS_ENABLED = "reminders_enabled"
         private const val KEY_START_HOUR = "start_hour"
@@ -43,5 +47,6 @@ class SettingsStore(context: Context) {
         private const val KEY_GEMINI_API_KEY = "gemini_api_key"
         private const val KEY_PREFERRED_MODE = "preferred_mode"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_SEED_VERSION = "seed_version"
     }
 }

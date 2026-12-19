@@ -23,11 +23,20 @@ class NihongoBuddyApp : Application() {
 
         appScope.launch {
             val dao = AppDatabase.getInstance(this@NihongoBuddyApp).appDao()
-            if (dao.getVocabCount() == 0) {
-                dao.insertVocabList(SeedData.starterVocab)
-            }
-            if (dao.getSentenceCount() == 0) {
-                dao.insertSentences(SeedData.starterSentences)
+            if (settings.seedVersion < SeedData.SEED_VERSION) {
+                val existingVocab = dao.getAllVocab().map { it.japanese }.toSet()
+                val newVocab = SeedData.starterVocab.filter { it.japanese !in existingVocab }
+                if (newVocab.isNotEmpty()) {
+                    dao.insertVocabList(newVocab)
+                }
+
+                val existingSentences = dao.getAllSentences().map { it.japanese }.toSet()
+                val newSentences = SeedData.starterSentences.filter { it.japanese !in existingSentences }
+                if (newSentences.isNotEmpty()) {
+                    dao.insertSentences(newSentences)
+                }
+
+                settings.seedVersion = SeedData.SEED_VERSION
             }
         }
     }
