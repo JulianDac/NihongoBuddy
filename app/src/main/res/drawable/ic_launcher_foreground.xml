@@ -1,0 +1,30 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Speech bubble centered safely inside the 66dp adaptive icon safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,30 H74 A8,8 0 0 1 82,38 V62 A8,8 0 0 1 74,70 H48 L36,80 V70 H34 A8,8 0 0 1 26,62 V38 A8,8 0 0 1 34,30 Z" />
+
+    <!-- Stylized '日' (sun / Japan / day) character drawn in crisp teal strokes -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M46,39 H62 V61 H46 Z"
+        android:strokeColor="#0F766E"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M46,50 H62"
+        android:strokeColor="#0F766E"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.8" />
+
+    <!-- Small warm-amber notification dot accent (top-right of bubble) -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M78,24 A7,7 0 1 1 77.99,24 Z" />
+</vector>
